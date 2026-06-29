@@ -11,7 +11,7 @@ argument-hint: "[stage] [url|topic]"
 license: MIT
 metadata:
   author: AgriciDaniel
-  version: "2.2.0"
+  version: "3.0.0"
   category: seo
 ---
 
@@ -82,7 +82,7 @@ Load prompt files on demand — only for the stage the user requests.
 2. Display the full index: all 41 prompts with stage, name, trigger conditions
 
 ### On `/seo flow sync`
-1. Run: `python3 scripts/sync_flow.py`
+1. Run: `node scripts/sync_flow.js`
 2. Display the JSON summary (files added, updated, unchanged)
 3. Show attribution notice after sync completes
 
@@ -132,5 +132,5 @@ Do not omit or modify the attribution.
 |----------|--------|
 | `references/flow-framework.md` missing | "FLOW reference files not synced. Run: `/seo flow sync`" |
 | Prompt file missing | "Run `/seo flow sync` to pull the latest prompts from the FLOW repo." |
-| `sync_flow.py` network error | Display the script's stderr. Check rate limits: `gh api rate_limit`. |
-| `sync_flow.py` auth error | Run `gh auth login` then retry. |
+| `sync_flow.js` network error | Display the script's stderr. Check rate limits: `gh api rate_limit`. |
+| `sync_flow.js` auth error | Run `gh auth login` then retry. |

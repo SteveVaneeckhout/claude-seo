@@ -1,30 +1,13 @@
-# Claude SEO Installer for Windows
-# PowerShell installation script
+# Claude SEO Installer for Windows (Node.js edition)
+# PowerShell installation script — requires Node.js 24+ and npm
 
 $ErrorActionPreference = "Stop"
 
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "|   Claude SEO - Installer             |" -ForegroundColor Cyan
-Write-Host "|   Claude Code SEO Skill              |" -ForegroundColor Cyan
+Write-Host "|   Claude Code SEO Skill (v3.0.0)     |" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
-
-function Resolve-Python {
-    $candidates = @(
-        @{ Exe = 'py'; Args = @('-3') },
-        @{ Exe = 'python3'; Args = @() },
-        @{ Exe = 'python'; Args = @() }
-    )
-
-    foreach ($candidate in $candidates) {
-        $resolved = Test-PythonCandidate -Exe $candidate.Exe -Args $candidate.Args
-        if ($null -ne $resolved) {
-            return $resolved
-        }
-    }
-
-    return $null
-}
 
 function Invoke-External {
     param(
@@ -61,47 +44,32 @@ function Invoke-External {
     return @{ ExitCode = $exitCode; Output = $output }
 }
 
-function Test-PythonCandidate {
-    param(
-        [Parameter(Mandatory = $true)][string]$Exe,
-        [Parameter(Mandatory = $true)][string[]]$Args
-    )
-
-    $pythonCmd = Get-Command -Name $Exe -ErrorAction SilentlyContinue
-    if ($null -eq $pythonCmd) {
-        return $null
-    }
-
-    $probeCode = 'import sys; print(sys.executable); print(sys.version.split()[0])'
-    $probe = Invoke-External -Exe $Exe -Args @($Args + @('-c', $probeCode)) -Quiet
-    $probeText = ($probe.Output -join "`n")
-
-    if ($probe.ExitCode -ne 0) {
-        return $null
-    }
-
-    if ($probeText -match 'Microsoft Store|WindowsApps|App execution alias|was not found') {
-        return $null
-    }
-
-    return @{ Exe = $Exe; Args = $Args }
-}
-
-# Check prerequisites
-$python = Resolve-Python
-if ($null -eq $python) {
-    Write-Host "[x] Python is required but was not found (tried 'py -3', 'python3', and 'python')." -ForegroundColor Red
+# Check Node.js
+$nodeCmd = Get-Command -Name 'node' -ErrorAction SilentlyContinue
+if ($null -eq $nodeCmd) {
+    Write-Host "[x] Node.js is required but was not found." -ForegroundColor Red
+    Write-Host "    Install Node.js 24+ from https://nodejs.org/" -ForegroundColor Yellow
     exit 1
 }
 
-try {
-    $pythonVersion = & $python.Exe @($python.Args + @('--version')) 2>&1
-    Write-Host "[+] $pythonVersion detected" -ForegroundColor Green
-} catch {
-    Write-Host "[x] Python is installed but could not be executed." -ForegroundColor Red
+$nodeVersionOutput = & node -e 'process.stdout.write(process.version.slice(1))' 2>&1
+$nodeMajor = [int]($nodeVersionOutput -split '\.')[0]
+Write-Host "[+] Node.js $nodeVersionOutput detected" -ForegroundColor Green
+if ($nodeMajor -lt 22) {
+    Write-Host "[x] Node.js 24+ is required (found $nodeVersionOutput)." -ForegroundColor Red
+    Write-Host "    Install Node.js 24 from https://nodejs.org/" -ForegroundColor Yellow
     exit 1
 }
 
+# Check npm
+$npmCmd = Get-Command -Name 'npm' -ErrorAction SilentlyContinue
+if ($null -eq $npmCmd) {
+    Write-Host "[x] npm is required but was not found." -ForegroundColor Red
+    exit 1
+}
+Write-Host "[+] npm detected" -ForegroundColor Green
+
+# Check git
 try {
     git --version | Out-Null
     Write-Host "[+] Git detected" -ForegroundColor Green
@@ -115,10 +83,8 @@ $SkillDir = "$env:USERPROFILE\.claude\skills\seo"
 $AgentDir = "$env:USERPROFILE\.claude\agents"
 $RepoUrl = "https://github.com/AgriciDaniel/claude-seo"
 # Pin to a specific release tag to prevent silent updates from main.
-# This default MUST be bumped on every release. CI guard
-# (tests/test_manifest_consistency.py) enforces this matches plugin.json.
 # Override: $env:CLAUDE_SEO_TAG = 'main'; .\install.ps1
-$RepoTag = if ($env:CLAUDE_SEO_TAG) { $env:CLAUDE_SEO_TAG } else { 'v2.2.0' }
+$RepoTag = if ($env:CLAUDE_SEO_TAG) { $env:CLAUDE_SEO_TAG } else { 'v3.0.0' }
 
 # Create directories
 New-Item -ItemType Directory -Force -Path $SkillDir | Out-Null
@@ -165,14 +131,6 @@ try {
         Copy-Item -Recurse -Force "$SchemaPath\*" $SkillSchema
     }
 
-    # Copy reference docs
-    $PdfPath = "$TempDir\pdf"
-    if (Test-Path $PdfPath) {
-        $SkillPdf = "$SkillDir\pdf"
-        New-Item -ItemType Directory -Force -Path $SkillPdf | Out-Null
-        Copy-Item -Recurse -Force "$PdfPath\*" $SkillPdf
-    }
-
     # Copy agents
     Write-Host "=> Installing subagents..." -ForegroundColor Yellow
     $AgentsPath = Join-Path $TempDir 'agents'
@@ -197,14 +155,13 @@ try {
         Copy-Item -Recurse -Force "$HooksPath\*" $SkillHooks
     }
 
-    # Copy extensions (optional add-ons: dataforseo, banana)
+    # Copy extensions (optional add-ons: dataforseo, firecrawl, banana)
     $ExtensionsPath = Join-Path $TempDir 'extensions'
     if (Test-Path $ExtensionsPath) {
         Write-Host "=> Installing extensions..." -ForegroundColor Yellow
         Get-ChildItem -Directory $ExtensionsPath | ForEach-Object {
             $extName = $_.Name
             $extDir = $_.FullName
-            # Extension skills
             $extSkills = Join-Path $extDir 'skills'
             if (Test-Path $extSkills) {
                 Get-ChildItem -Directory $extSkills | ForEach-Object {
@@ -213,60 +170,42 @@ try {
                     Copy-Item -Recurse -Force "$($_.FullName)\*" $target
                 }
             }
-            # Extension agents
             $extAgents = Join-Path $extDir 'agents'
             if (Test-Path $extAgents) {
                 Copy-Item -Force (Join-Path $extAgents '*.md') $AgentDir -ErrorAction SilentlyContinue
             }
-            # Extension references
-            $extRefs = Join-Path $extDir 'references'
-            if (Test-Path $extRefs) {
-                $refTarget = "$SkillDir\extensions\$extName\references"
-                New-Item -ItemType Directory -Force -Path $refTarget | Out-Null
-                Copy-Item -Recurse -Force "$extRefs\*" $refTarget
-            }
-            # Extension scripts
-            $extScripts = Join-Path $extDir 'scripts'
-            if (Test-Path $extScripts) {
-                $scriptTarget = "$SkillDir\extensions\$extName\scripts"
-                New-Item -ItemType Directory -Force -Path $scriptTarget | Out-Null
-                Copy-Item -Recurse -Force "$extScripts\*" $scriptTarget
-            }
         }
     }
 
-    # Copy requirements.txt to skill dir for retry
-    $reqFile = Join-Path $TempDir 'requirements.txt'
-    $installedReqFile = Join-Path $SkillDir 'requirements.txt'
-    if (Test-Path $reqFile) {
-        Copy-Item -Force $reqFile $installedReqFile
-    }
-
-    # Install Python dependencies
-    Write-Host "=> Installing Python dependencies..." -ForegroundColor Yellow
-    if (Test-Path $reqFile) {
-        try {
-            $pip = Invoke-External -Exe $python.Exe -Args @($python.Args + @('-m','pip','install','-q','-r',$reqFile)) -Quiet
-            if ($pip.ExitCode -ne 0) {
-                throw ($pip.Output -join "`n")
+    # Install Node.js dependencies
+    Write-Host "=> Installing Node.js dependencies (npm install)..." -ForegroundColor Yellow
+    $pkgJson = Join-Path $TempDir 'package.json'
+    if (Test-Path $pkgJson) {
+        $npm = Invoke-External -Exe 'npm' -Args @('install','--omit=dev','--no-audit','--no-fund') -Quiet
+        if ($npm.ExitCode -ne 0) {
+            Write-Host "  [!]  npm install failed. Try running npm install manually in $SkillDir" -ForegroundColor Yellow
+        } else {
+            # Copy node_modules to skill dir
+            $nodeModules = Join-Path $TempDir 'node_modules'
+            if (Test-Path $nodeModules) {
+                $SkillModules = "$SkillDir\node_modules"
+                New-Item -ItemType Directory -Force -Path $SkillModules | Out-Null
+                Copy-Item -Recurse -Force "$nodeModules\*" $SkillModules
             }
-        } catch {
-            Write-Host "  [!]  Could not auto-install Python packages." -ForegroundColor Yellow
-            Write-Host "  Try: $($python.Exe) $($python.Args -join ' ') -m pip install -r `"$installedReqFile`"" -ForegroundColor Yellow
         }
     } else {
-        Write-Host "  [!]  No requirements.txt found; skipping Python dependency install." -ForegroundColor Yellow
+        Write-Host "  [!]  No package.json found; skipping npm install." -ForegroundColor Yellow
     }
 
     # Optional: Install Playwright browsers
     Write-Host "=> Installing Playwright browsers (optional, for visual analysis)..." -ForegroundColor Yellow
     try {
-        $pw = Invoke-External -Exe $python.Exe -Args @($python.Args + @('-m','playwright','install','chromium')) -Quiet
+        $pw = Invoke-External -Exe 'node' -Args @("$SkillDir\node_modules\.bin\playwright",'install','chromium') -Quiet
         if ($pw.ExitCode -ne 0) {
             throw ($pw.Output -join "`n")
         }
     } catch {
-        Write-Host "  [!]  Playwright install failed. Visual analysis will use WebFetch fallback." -ForegroundColor Yellow
+        Write-Host "  [!]  Playwright install failed. Visual analysis will use fetch fallback." -ForegroundColor Yellow
     }
 } catch {
     Write-Host ""
@@ -288,4 +227,3 @@ Write-Host "Usage:" -ForegroundColor Cyan
 Write-Host "  1. Start Claude Code:  claude"
 Write-Host "  2. Run commands:       /seo audit https://example.com"
 Write-Host ""
-Write-Host "Python deps location: $installedReqFile" -ForegroundColor Gray

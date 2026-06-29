@@ -66,7 +66,7 @@ When installed, other Claude SEO skills automatically leverage Firecrawl:
 **Site blocking crawls?**
 - Some sites block automated crawling via robots.txt or Cloudflare
 - Try `scrape` (single page) instead of `crawl` (full site)
-- Fall back to `fetch_page.py` for basic HTML retrieval
+- Fall back to `fetch_page.js` for basic HTML retrieval
 
 ## Uninstall
 

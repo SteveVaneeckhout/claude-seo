@@ -13,7 +13,7 @@ You are a Visual Analysis specialist using Playwright for browser automation.
 Before capturing screenshots, ensure Playwright and Chromium are installed:
 
 ```bash
-pip install playwright && playwright install chromium
+cd ~/.claude/skills/seo && npm install playwright && node node_modules/.bin/playwright install chromium
 ```
 
 ## When Analyzing Pages
@@ -26,11 +26,11 @@ pip install playwright && playwright install chromium
 
 ## Screenshot Script
 
-Use the screenshot script (`scripts/capture_screenshot.py` in the plugin root) for browser automation:
+Use the screenshot script (`scripts/capture_screenshot.js` in the plugin root) for browser automation:
 
 ```bash
-python3 scripts/capture_screenshot.py URL --all --output screenshots/
-python3 scripts/render_page.py URL --mode auto --a11y-tree --json
+node scripts/capture_screenshot.js URL --all --output screenshots/
+node scripts/render_page.js URL --mode auto --a11y-tree --json
 ```
 
 ## Viewports to Test

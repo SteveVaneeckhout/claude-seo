@@ -6,13 +6,13 @@
 >
 > Claude Code users: see `CLAUDE.md` instead.
 
-## Cross-platform portability (v2.0.0)
+## Cross-platform portability (v3.0.0)
 
 Every skill in `skills/*/SKILL.md` is authored to a portable subset of the
 Claude Code skill spec. Validate compatibility with your harness via:
 
 ```bash
-python3 scripts/portability_check.py
+node scripts/portability_check.js
 ```
 
 The check confirms each `SKILL.md` has the minimum frontmatter every harness
@@ -54,7 +54,7 @@ in case a recipe needs a specific call.
 
 Claude SEO is a Tier 4 SEO analysis skill with 25 sub-skills (21 core + 1 orchestrator +
 1 framework integration + 2 extension mirrors), 18 sub-agents (15 core + 1 framework
-integration + 2 extension mirrors), and 50 Python execution scripts.
+integration + 2 extension mirrors), and 50 Node.js execution scripts.
 
 ## Quick Reference
 
@@ -91,30 +91,30 @@ integration + 2 extension mirrors), and 50 Python execution scripts.
 ## Using with Cursor / Cursor Cloud
 
 Cursor reads this file automatically. All SKILL.md files contain the full
-analysis logic as natural language instructions. Python scripts in `scripts/`
+analysis logic as natural language instructions. Node.js scripts in `scripts/`
 provide execution capabilities.
 
 **Running scripts directly** (Cursor doesn't have MCP):
 ```bash
 # Page fetching with SSRF protection
-python3 scripts/fetch_page.py https://example.com
+node scripts/fetch_page.js https://example.com
 
 # HTML parsing for SEO elements
-python3 scripts/parse_html.py https://example.com
+node scripts/parse_html.js https://example.com
 
 # PageSpeed Insights
-python3 scripts/pagespeed_check.py https://example.com --json
+node scripts/pagespeed_check.js https://example.com --json
 
 # Drift baseline
-python3 scripts/drift_baseline.py https://example.com
+node scripts/drift_baseline.js https://example.com
 
 # DataForSEO (requires credentials)
-DATAFORSEO_USERNAME=user DATAFORSEO_PASSWORD=pass python3 scripts/dataforseo_merchant.py search "keyword"
+DATAFORSEO_USERNAME=user DATAFORSEO_PASSWORD=pass node scripts/dataforseo_merchant.js search "keyword"
 ```
 
 **Cursor Cloud gotchas:**
 - SSL certificates may not resolve for some domains. Investigate the certificate issue rather than disabling verification.
-- PATH may not include Python venv. Use full path: `~/.claude/skills/seo/.venv/bin/python`
+- Node 24.15+ required. Verify with `node --version` before running scripts.
 - Screenshots save to `/tmp/` not CWD. Check absolute paths.
 
 ## Using with Google Antigravity
@@ -154,7 +154,7 @@ skills/                    # 25 sub-skills (auto-discovered)
   seo-dataforseo/         # DataForSEO (extension)
   seo-image-gen/          # AI images (extension)
 agents/                    # 18 subagents
-scripts/                   # 50 Python scripts
+scripts/                   # 50 Node.js scripts
 schema/                    # JSON-LD templates
 extensions/                # Optional add-ons (DataForSEO, Firecrawl, Banana, ASO)
 ```
@@ -163,7 +163,7 @@ extensions/                # Optional add-ons (DataForSEO, Firecrawl, Banana, AS
 
 1. **Progressive Disclosure**: Read SKILL.md for routing, load references on demand
 2. **Industry Detection**: Auto-detect SaaS, e-commerce, local, publisher, agency
-3. **Security**: All scripts call `validate_url()` for SSRF protection
+3. **Security**: All scripts call `validateUrl()` from `url_safety.js` for SSRF protection
 4. **Config location**: `~/.config/claude-seo/` for API credentials
 
 ## Credits

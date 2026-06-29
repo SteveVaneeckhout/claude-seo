@@ -34,81 +34,70 @@ curl -fsSL https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/instal
 
 ---
 
-### Python Dependency Errors
+### Node.js Dependency Errors
 
-**Symptom:** `ModuleNotFoundError: No module named 'requests'`
+**Symptom:** `Cannot find package 'cheerio'` (or similar) when running a script
 
 **Solution:**
 
-As of v1.2.0, dependencies are installed in a venv. Try:
+Dependencies are installed into `~/.claude/skills/seo/node_modules/`. Try:
 
 ```bash
-# Use the venv pip
-~/.claude/skills/seo/.venv/bin/pip install -r ~/.claude/skills/seo/requirements.txt
+cd ~/.claude/skills/seo && npm install --omit=dev
 ```
 
-If the venv doesn't exist, install with `--user`:
-```bash
-pip install --user -r ~/.claude/skills/seo/requirements.txt
-```
+### package.json Not Found
 
-Or install individually:
-```bash
-pip install --user beautifulsoup4 requests lxml playwright Pillow urllib3 validators
-```
+**Symptom:** `No such file: package.json` after install
 
-### requirements.txt Not Found
-
-**Symptom:** `No such file: requirements.txt` after install
-
-**Solution:** As of v1.2.0, requirements.txt is copied to the skill directory:
+**Solution:** `package.json` is copied to the skill directory during install:
 
 ```bash
-ls ~/.claude/skills/seo/requirements.txt
+ls ~/.claude/skills/seo/package.json
 ```
 
 If missing, download it directly:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/requirements.txt \
-  -o ~/.claude/skills/seo/requirements.txt
+curl -fsSL https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/package.json \
+  -o ~/.claude/skills/seo/package.json
+cd ~/.claude/skills/seo && npm install --omit=dev
 ```
 
-### Windows Python Detection Issues
+### Windows Node.js Detection Issues
 
-**Symptom:** `python is not recognized` or `pip points to wrong Python`
+**Symptom:** `node is not recognized` or wrong Node.js version detected
 
-**Solution (v1.2.0+):** The Windows installer now tries both `python` and `py -3`. If both fail:
+**Solution:** `install.ps1` requires Node.js 24+ on `PATH`. If it isn't found:
 
-1. Install Python from [python.org](https://python.org) and check "Add to PATH"
-2. Or use the Windows launcher: `py -3 -m pip install -r requirements.txt`
-3. Use `python3 -m pip` instead of bare `pip`
+1. Install Node.js from [nodejs.org](https://nodejs.org/) and ensure the installer adds it to `PATH`
+2. Verify with `node --version` (must report 22 or higher; 24 LTS recommended)
+3. Restart the terminal so the updated `PATH` takes effect
 
 ---
 
 ### Playwright Screenshot Errors
 
-**Symptom:** `playwright._impl._errors.Error: Executable doesn't exist`
+**Symptom:** `browserType.launch: Executable doesn't exist`
 
 **Solution:**
 ```bash
-playwright install chromium
+node ~/.claude/skills/seo/node_modules/.bin/playwright install chromium
 ```
 
-If that fails:
+If that fails, reinstall the Playwright package first:
 ```bash
-pip install playwright
-python3 -m playwright install chromium
+cd ~/.claude/skills/seo && npm install playwright && node node_modules/.bin/playwright install chromium
 ```
 
 ---
 
 ### Permission Denied Errors
 
-**Symptom:** `Permission denied` when running scripts
+**Symptom:** `Permission denied` when running `npm install`
 
-**Solution:**
+**Solution:** Fix ownership of the skill directory:
 ```bash
-chmod +x ~/.claude/skills/seo/scripts/*.py
+chown -R "$(whoami)" ~/.claude/skills/seo
 ```
 
 ---
@@ -191,11 +180,11 @@ To see detailed output, check Claude Code's internal logs or run scripts directl
 
 ```bash
 # Test fetch
-python3 ~/.claude/skills/seo/scripts/fetch_page.py https://example.com
+node ~/.claude/skills/seo/scripts/fetch_page.js https://example.com
 
 # Test parse
-python3 ~/.claude/skills/seo/scripts/parse_html.py page.html --json
+node ~/.claude/skills/seo/scripts/parse_html.js page.html --json
 
 # Test screenshot
-python3 ~/.claude/skills/seo/scripts/capture_screenshot.py https://example.com
+node ~/.claude/skills/seo/scripts/capture_screenshot.js https://example.com
 ```

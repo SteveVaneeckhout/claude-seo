@@ -10,9 +10,9 @@ main() {
     REPO_URL="https://github.com/AgriciDaniel/claude-seo"
     # Pin to a specific release tag to prevent silent updates from main.
     # This default MUST be bumped on every release. CI guard
-    # (tests/test_manifest_consistency.py) enforces this matches plugin.json.
+    # (tests/test_manifest_consistency.test.js) enforces this matches plugin.json.
     # Override: CLAUDE_SEO_TAG=main bash install.sh
-    REPO_TAG="${CLAUDE_SEO_TAG:-v2.2.0}"
+    REPO_TAG="${CLAUDE_SEO_TAG:-v3.0.0}"
 
     echo "════════════════════════════════════════"
     echo "║   Claude SEO - Installer             ║"
@@ -21,17 +21,18 @@ main() {
     echo ""
 
     # Check prerequisites
-    command -v python3 >/dev/null 2>&1 || { echo "✗ Python 3 is required but not installed."; exit 1; }
+    command -v node >/dev/null 2>&1 || { echo "✗ Node.js is required but not installed. Install from https://nodejs.org (v24.15+)"; exit 1; }
+    command -v npm >/dev/null 2>&1 || { echo "✗ npm is required but not installed."; exit 1; }
     command -v git >/dev/null 2>&1 || { echo "✗ Git is required but not installed."; exit 1; }
 
-    # Check Python version (3.10+ required)
-    PYTHON_VERSION=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
-    PYTHON_OK=$(python3 -c 'import sys; print(1 if sys.version_info >= (3, 10) else 0)')
-    if [ "${PYTHON_OK}" = "0" ]; then
-        echo "✗ Python 3.10+ is required but ${PYTHON_VERSION} was found."
+    # Check Node.js version (24.15+ required)
+    NODE_MAJOR=$(node -e 'process.stdout.write(String(process.version.split(".")[0].slice(1)))')
+    NODE_VERSION=$(node -e 'process.stdout.write(process.version.slice(1))')
+    if [ "${NODE_MAJOR}" -lt 24 ]; then
+        echo "✗ Node.js 24.15+ is required but ${NODE_VERSION} was found."
         exit 1
     fi
-    echo "✓ Python ${PYTHON_VERSION} detected"
+    echo "✓ Node.js ${NODE_VERSION} detected"
 
     # Create directories
     mkdir -p "${SKILL_DIR}"
@@ -85,8 +86,7 @@ main() {
         mkdir -p "${SKILL_DIR}/hooks"
         cp -r "${TEMP_DIR}/claude-seo/hooks/"* "${SKILL_DIR}/hooks/"
         chmod +x "${SKILL_DIR}/hooks/"*.sh 2>/dev/null || true
-        chmod +x "${SKILL_DIR}/hooks/"*.py 2>/dev/null || true
-        # Manual installs copy hook files only; enforcement loads through the plugin manifest.
+        chmod +x "${SKILL_DIR}/hooks/"*.js 2>/dev/null || true
         echo "  Note: hook enforcement requires plugin install (/plugin install ${REPO_URL}); manual hook copy is best-effort."
     fi
 
@@ -123,28 +123,28 @@ main() {
         done
     fi
 
-    # Copy requirements.txt to skill dir so users can retry later
-    cp "${TEMP_DIR}/claude-seo/requirements.txt" "${SKILL_DIR}/requirements.txt" 2>/dev/null || true
+    # Copy package.json for reference
+    cp "${TEMP_DIR}/claude-seo/package.json" "${SKILL_DIR}/package.json" 2>/dev/null || true
 
-    # Install Python dependencies (venv preferred, --user fallback)
-    echo "→ Installing Python dependencies..."
-    VENV_DIR="${SKILL_DIR}/.venv"
-    if python3 -m venv "${VENV_DIR}" 2>/dev/null; then
-        "${VENV_DIR}/bin/pip" install --quiet -r "${TEMP_DIR}/claude-seo/requirements.txt" 2>/dev/null && \
-            echo "  ✓ Installed in venv at ${VENV_DIR}" || \
-            echo "  ⚠  Venv pip install failed. Run: ${VENV_DIR}/bin/pip install -r ${SKILL_DIR}/requirements.txt"
-    else
-        pip install --quiet --user -r "${TEMP_DIR}/claude-seo/requirements.txt" 2>/dev/null || \
-        echo "  ⚠  Could not auto-install. Run: pip install --user -r ${SKILL_DIR}/requirements.txt"
+    # Install Node.js dependencies
+    echo "→ Installing Node.js dependencies..."
+    cd "${TEMP_DIR}/claude-seo"
+    npm install --omit=dev --quiet 2>/dev/null && \
+        echo "  ✓ npm packages installed" || \
+        echo "  ⚠  npm install failed. Run: cd ${SKILL_DIR} && npm install"
+
+    # Copy node_modules to skill dir
+    if [ -d "${TEMP_DIR}/claude-seo/node_modules" ]; then
+        cp -r "${TEMP_DIR}/claude-seo/node_modules" "${SKILL_DIR}/node_modules"
     fi
 
     # Optional: Install Playwright browsers (for screenshot analysis)
     echo "→ Installing Playwright browsers (optional, for visual analysis)..."
-    if [ -f "${VENV_DIR}/bin/playwright" ]; then
-        "${VENV_DIR}/bin/python" -m playwright install chromium 2>/dev/null || \
+    if [ -f "${TEMP_DIR}/claude-seo/node_modules/.bin/playwright" ]; then
+        "${TEMP_DIR}/claude-seo/node_modules/.bin/playwright" install chromium 2>/dev/null || \
         echo "  ⚠  Playwright install failed. Visual analysis will use WebFetch fallback."
     else
-        python3 -m playwright install chromium 2>/dev/null || \
+        npx playwright install chromium 2>/dev/null || \
         echo "  ⚠  Playwright install failed. Visual analysis will use WebFetch fallback."
     fi
 
@@ -155,7 +155,7 @@ main() {
     echo "  1. Start Claude Code:  claude"
     echo "  2. Run commands:       /seo audit https://example.com"
     echo ""
-    echo "Python deps location: ${SKILL_DIR}/requirements.txt"
+    echo "Node.js deps location: ${SKILL_DIR}/node_modules/"
     echo "Inspect remote scripts before piping them to bash."
     echo "To uninstall: curl -fsSL ${REPO_URL}/raw/main/uninstall.sh | bash"
 }

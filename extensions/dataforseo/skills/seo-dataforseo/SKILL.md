@@ -15,7 +15,7 @@ license: MIT
 compatibility: "Requires DataForSEO MCP server"
 metadata:
   author: AgriciDaniel
-  version: "2.2.0"
+  version: "3.0.0"
   category: seo
 ---
 
@@ -50,7 +50,7 @@ DataForSEO charges per API call. Be efficient:
 
 **Before every DataForSEO MCP call**, run cost estimation:
 ```
-python3 scripts/dataforseo_costs.py check <endpoint> [--count N]
+node scripts/dataforseo_costs.js check <endpoint> [--count N]
 ```
 
 - If `"status": "approved"` → proceed with the API call
@@ -59,7 +59,7 @@ python3 scripts/dataforseo_costs.py check <endpoint> [--count N]
 
 **After each API call completes**, log the cost:
 ```
-python3 scripts/dataforseo_costs.py log <endpoint> <actual_cost>
+node scripts/dataforseo_costs.js log <endpoint> <actual_cost>
 ```
 
 **User commands for cost management:**

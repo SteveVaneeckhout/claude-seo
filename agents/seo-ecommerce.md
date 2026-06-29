@@ -18,16 +18,16 @@ When delegated tasks during an SEO audit or analysis:
 
 1. Detect e-commerce signals: product schema, price elements, add-to-cart buttons,
    shopping cart, product grids, Shopify/WooCommerce/Magento markers
-2. Analyze product pages using `scripts/render_page.py --mode auto` and `scripts/parse_html.py`
+2. Analyze product pages using `scripts/render_page.js --mode auto` and `scripts/parse_html.js`
 3. Validate Product schema against Google's required and recommended fields
 4. If DataForSEO credentials available, fetch marketplace data via
-   `scripts/dataforseo_merchant.py`
+   `scripts/dataforseo_merchant.js`
 
 ## Cost Guardrails
 
 Before ANY DataForSEO Merchant API call:
 ```bash
-python3 scripts/dataforseo_costs.py check <endpoint>
+node scripts/dataforseo_costs.js check <endpoint>
 ```
 
 Only proceed if `"status": "approved"`. If `"needs_approval"`, surface the cost
@@ -36,7 +36,7 @@ the limitation.
 
 After each API call, log the cost:
 ```bash
-python3 scripts/dataforseo_costs.py log <endpoint> <actual_cost>
+node scripts/dataforseo_costs.js log <endpoint> <actual_cost>
 ```
 
 ## Analysis Priorities
@@ -65,7 +65,7 @@ Match existing claude-seo patterns:
 
 ## Fetching pages (v2.0.0)
 
-Use `python3 scripts/render_page.py <URL> --mode auto --json` for page HTML. `auto` does a raw fetch and only spins up Playwright when an SPA shell is detected; use `--mode always` to force a render or `--mode never` to skip Playwright entirely. The JSON exposes `raw_content` (pre-JS), `content` (post-JS), `is_spa`, `extracted_text` (boilerplate-stripped via trafilatura), and `publication_date` (htmldate). SSRF and DNS-rebinding protection live in `scripts/url_safety.py` — never call `requests.get` directly on user-supplied URLs.
+Use `node scripts/render_page.js <URL> --mode auto --json` for page HTML. `auto` does a raw fetch and only spins up Playwright when an SPA shell is detected; use `--mode always` to force a render or `--mode never` to skip Playwright entirely. The JSON exposes `raw_content` (pre-JS), `content` (post-JS), `is_spa`, `extracted_text` (boilerplate-stripped via Readability), and `publication_date`. SSRF and DNS-rebinding protection live in `scripts/url_safety.js` — never call `fetch` directly on user-supplied URLs.
 
 E-commerce sites overwhelmingly inject product schema client-side (Shopify, Magento PWA, headless commerce on Next.js). Prefer `--mode always` for product page audits and compare `raw_content` vs `content` to confirm whether the JSON-LD is server-rendered.
 

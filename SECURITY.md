@@ -43,7 +43,7 @@ claude-seo is a research and audit toolkit that runs on a user's workstation. It
 
 1. **Malicious audit target.** A site the user points claude-seo at attempts to leak local-network or cloud-metadata data via SSRF chains: private IP literals, decimal/hex/octal IPv4, FQDN trailing dot, 30x redirects to private IPs, DNS rebinding (initial public resolution → later private), IPv4-mapped IPv6, dual-stack hosts with one private record.
 
-   **Mitigation:** `scripts/url_safety.py` is the canonical pre-flight + DNS-pinned fetch layer. Every URL-fetching script in this repository validates through it. See `tests/test_url_safety.py` for the regression suite (52+ cases covering each bypass class).
+   **Mitigation:** `scripts/url_safety.js` is the canonical pre-flight + DNS-pinned fetch layer. Every URL-fetching script in this repository validates through it. See `tests/test_url_safety.js` for the regression suite (52+ cases covering each bypass class).
 
 2. **Tampered install.** A modified install script delivered via a hijacked GitHub release or a compromised mirror. The default install path is `curl … | bash` so signature verification of the install script and the release tarball is a defence-in-depth concern.
 
@@ -51,13 +51,13 @@ claude-seo is a research and audit toolkit that runs on a user's workstation. It
 
 3. **Local privilege escalation against stored credentials.** The OAuth token at `~/.config/claude-seo/oauth-token.json` is the most sensitive on-disk artifact.
 
-   **Mitigation:** v2 forces `0o600` on every write (`os.open` + `os.fchmod`) and remediates legacy `0o644` files in place on first load. Tokens never contain the OAuth `client_secret` — only the access/refresh pair plus expiry metadata.
+   **Mitigation:** v2 forces `0o600` on every write (`fs.writeFileSync` to temp + `fs.renameSync` for atomicity, then `fs.chmodSync(path, 0o600)`) and remediates legacy `0o644` files in place on first load. Tokens never contain the OAuth `client_secret` — only the access/refresh pair plus expiry metadata.
 
 ## Known residual risks
 
-- **Playwright + Chromium DNS rebinding.** Chromium does its own DNS resolution inside the renderer process. claude-seo's Python-layer DNS pin (`url_safety._pin_dns`) cannot reach it. The Playwright `route()` handler re-validates every subresource host (`make_safe_playwright_route_handler`), which closes the common case, but a true rebinding attacker can still race Chromium's resolver after our pre-flight returns. Mitigation: do not point `/seo` skills at untrusted sites with high-frequency redirects.
-- **IPv6-only audit targets.** The strict validator queries `family=AF_INET` for the initial resolution. Hosts with AAAA records only will surface as "DNS resolution failed". This is **fail-closed** by design — we'd rather refuse than connect to an unvalidated IPv6 endpoint. Tracked for a future patch (full dual-stack pinning, similar to the Playwright handler which already uses `AF_UNSPEC`).
-- **Windows file permissions.** `os.fchmod(fd, 0o600)` is a no-op on Windows for non-ACL filesystems. Users on Windows should rely on per-user directory ACLs instead of POSIX mode bits.
+- **Playwright + Chromium DNS rebinding.** Chromium does its own DNS resolution inside the renderer process. The Node.js-layer DNS validation (`dns.promises.lookup()` preflight + undici Agent with custom connector) cannot intercept Chromium's internal resolver. The Playwright `route()` handler re-validates every subresource host (`makeSafePlaywrightRouteHandler`), which closes the common case, but a true rebinding attacker can still race Chromium's resolver after our pre-flight returns. Mitigation: do not point `/seo` skills at untrusted sites with high-frequency redirects.
+- **IPv6-only audit targets.** The strict validator queries with `family: 4` for the initial resolution. Hosts with AAAA records only will surface as "DNS resolution failed". This is **fail-closed** by design — we'd rather refuse than connect to an unvalidated IPv6 endpoint. Tracked for a future patch (full dual-stack pinning, similar to the Playwright handler which already uses `AF_UNSPEC`).
+- **Windows file permissions.** `fs.chmodSync(path, 0o600)` is a no-op on Windows for non-ACL filesystems. Users on Windows should rely on per-user directory ACLs instead of POSIX mode bits.
 
 ## Security-relevant code paths
 
@@ -65,23 +65,23 @@ If you are auditing, these are the high-leverage files:
 
 | File | Purpose |
 |---|---|
-| `scripts/url_safety.py` | SSRF / DNS-rebinding canonical module. |
-| `scripts/render_page.py` | Shared headless renderer (Playwright + trafilatura). |
-| `scripts/fetch_page.py` | Raw-HTTP fetcher built on `url_safety.safe_requests_session`. |
-| `scripts/capture_screenshot.py` | Playwright screenshot capture with safe route handler. |
-| `scripts/google_auth.py` | OAuth token lifecycle, `chmod 0o600` writes. |
-| `scripts/backlinks_auth.py` | Backlink-API credential loading; SSRF guard via `url_safety`. |
-| `tests/test_url_safety.py` | 122-test regression battery covering every bypass class. |
+| `scripts/url_safety.js` | SSRF / DNS-rebinding canonical module. |
+| `scripts/render_page.js` | Shared headless renderer (Playwright + Readability). |
+| `scripts/fetch_page.js` | Raw-HTTP fetcher built on `url_safety.safe_requests_session`. |
+| `scripts/capture_screenshot.js` | Playwright screenshot capture with safe route handler. |
+| `scripts/google_auth.js` | OAuth token lifecycle, `chmod 0o600` writes. |
+| `scripts/backlinks_auth.js` | Backlink-API credential loading; SSRF guard via `url_safety`. |
+| `tests/test_url_safety.js` | 122-test regression battery covering every bypass class. |
 
 ## What this policy does **not** cover
 
 - Bugs that require attacker control of the user's machine (any local attacker is already game over).
-- Vulnerabilities in upstream dependencies — please report those to their respective maintainers. We track CVEs in `requirements.txt` and bump pins under the `deps:` Dependabot stream.
+- Vulnerabilities in upstream dependencies — please report those to their respective maintainers. We track CVEs in `package.json` and bump pins under the `deps:` Dependabot stream.
 - Quality-of-output issues (SEO recommendations, schema errors, etc.) — those are bugs, not security issues.
 
 ## Security-relevant practices
 
 - No credentials or API keys are committed to this repository. `.gitignore` blocks every known credential filename pattern.
 - Install scripts write only to user-level directories under `~/.claude/` and `~/.config/claude-seo/`.
-- Python dependencies install into an isolated virtual environment at `~/.claude/skills/seo/.venv/`.
-- Every new fetcher must route through `scripts/url_safety.py` — there is no exception for "trusted" URLs.
+- Node.js dependencies install into `~/.claude/skills/seo/node_modules/`, isolated from any global npm packages.
+- Every new fetcher must route through `scripts/url_safety.js` — there is no exception for "trusted" URLs.

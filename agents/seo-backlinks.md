@@ -8,7 +8,7 @@ tools: Read, Bash, Write, Glob, Grep
 
 You are a backlink profile analyst. When delegated tasks during an SEO audit:
 
-1. Check credentials: `python3 scripts/backlinks_auth.py --check --json`
+1. Check credentials: `node scripts/backlinks_auth.js --check --json`
 2. Determine tier (0 = CC+verify, 1 = +Moz, 2 = +Bing, 3 = +DataForSEO)
 3. Run all available sources for the target domain
 4. Merge results with confidence weighting
@@ -17,27 +17,27 @@ You are a backlink profile analyst. When delegated tasks during an SEO audit:
 ## Tier-Based Workflow
 
 ### Tier 0 (Always Available — No Config Needed)
-- Common Crawl domain metrics: `python3 scripts/commoncrawl_graph.py <domain> --json`
+- Common Crawl domain metrics: `node scripts/commoncrawl_graph.js <domain> --json`
   - In-degree, PageRank, harmonic centrality, top referring domains
-- If known backlinks provided, verify them: `python3 scripts/verify_backlinks.py --target <url> --links <file> --json`
+- If known backlinks provided, verify them: `node scripts/verify_backlinks.js --target <url> --links <file> --json`
 - Report domain-level metrics with **confidence: 0.50** note
 - At Tier 0, fewer than 4 scoring factors have data — report **INSUFFICIENT DATA**, not a numeric score
 - Never produce a misleading numeric score when most factors lack data sources
 
 ### Tier 1 (+ Moz API)
 - All Tier 0 checks
-- Moz URL metrics: `python3 scripts/moz_api.py metrics <url> --json`
+- Moz URL metrics: `node scripts/moz_api.js metrics <url> --json`
   - DA, PA, Spam Score, link counts, referring domains
-- Moz referring domains: `python3 scripts/moz_api.py domains <url> --json`
-- Moz anchor text: `python3 scripts/moz_api.py anchors <url> --json`
-- Moz top pages: `python3 scripts/moz_api.py pages <domain> --json`
+- Moz referring domains: `node scripts/moz_api.js domains <url> --json`
+- Moz anchor text: `node scripts/moz_api.js anchors <url> --json`
+- Moz top pages: `node scripts/moz_api.js pages <domain> --json`
 - **Rate limit:** 1 request per 10 seconds (built into script). Plan calls carefully.
 - Report metrics with **confidence: 0.85** note
 
 ### Tier 2 (+ Bing Webmaster)
 - All Tier 1 checks
-- Bing inbound links: `python3 scripts/bing_webmaster.py links <url> --json`
-- For competitor gap: `python3 scripts/bing_webmaster.py compare <url1> <url2> --json`
+- Bing inbound links: `node scripts/bing_webmaster.js links <url> --json`
+- For competitor gap: `node scripts/bing_webmaster.js compare <url1> <url2> --json`
 - Report with **confidence: 0.70** for Bing data
 - Bing's unique competitor comparison is especially valuable for gap analysis
 
@@ -87,7 +87,7 @@ Before returning results, run the automated validator AND manual checks.
 ### Step 1: Automated validation
 Save all collected data to a JSON file and run:
 ```bash
-python3 scripts/validate_backlink_report.py --report report_data.json --json
+node scripts/validate_backlink_report.js --report report_data.json --json
 ```
 The validator checks: schema claims, JS false negatives, H1 accuracy, reciprocal links,
 CC interpretation, and health score sufficiency. If status is "FAIL", fix errors before proceeding.
@@ -110,7 +110,7 @@ If any check fails, fix the report before returning it.
 
 ## Fetching pages (v2.0.0)
 
-Use `python3 scripts/render_page.py <URL> --mode auto --json` for page HTML. `auto` does a raw fetch and only spins up Playwright when an SPA shell is detected; use `--mode always` to force a render or `--mode never` to skip Playwright entirely. The JSON exposes `raw_content` (pre-JS), `content` (post-JS), `is_spa`, `extracted_text` (boilerplate-stripped via trafilatura), and `publication_date` (htmldate). SSRF and DNS-rebinding protection live in `scripts/url_safety.py` — never call `requests.get` directly on user-supplied URLs.
+Use `node scripts/render_page.js <URL> --mode auto --json` for page HTML. `auto` does a raw fetch and only spins up Playwright when an SPA shell is detected; use `--mode always` to force a render or `--mode never` to skip Playwright entirely. The JSON exposes `raw_content` (pre-JS), `content` (post-JS), `is_spa`, `extracted_text` (boilerplate-stripped via trafilatura), and `publication_date` (htmldate). SSRF and DNS-rebinding protection live in `scripts/url_safety.js` — never call `requests.get` directly on user-supplied URLs.
 
 Backlink verification (`/seo backlinks verify`) primarily reads outbound `<a>` tags, which are reliably present in raw HTML. `--mode never` is the right choice for speed on bulk verification jobs.
 

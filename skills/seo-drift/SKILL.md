@@ -12,7 +12,7 @@ license: MIT
 metadata:
   author: AgriciDaniel
   original_author: "Dan Colta (Pro Hub Challenge)"
-  version: "2.2.0"
+  version: "3.0.0"
   category: seo
 ---
 
@@ -38,17 +38,17 @@ Every baseline records these SEO-critical elements:
 
 | Element | Field | Source |
 |---------|-------|--------|
-| Title tag | `title` | `parse_html.py` |
-| Meta description | `meta_description` | `parse_html.py` |
-| Canonical URL | `canonical` | `parse_html.py` |
-| Robots directives | `meta_robots` | `parse_html.py` |
-| H1 headings | `h1` (array) | `parse_html.py` |
-| H2 headings | `h2` (array) | `parse_html.py` |
-| H3 headings | `h3` (array) | `parse_html.py` |
-| JSON-LD schema | `schema` (array) | `parse_html.py` |
-| Open Graph tags | `open_graph` (dict) | `parse_html.py` |
-| Core Web Vitals | `cwv` (dict) | `pagespeed_check.py` |
-| HTTP status code | `status_code` | `fetch_page.py` |
+| Title tag | `title` | `parse_html.js` |
+| Meta description | `meta_description` | `parse_html.js` |
+| Canonical URL | `canonical` | `parse_html.js` |
+| Robots directives | `meta_robots` | `parse_html.js` |
+| H1 headings | `h1` (array) | `parse_html.js` |
+| H2 headings | `h2` (array) | `parse_html.js` |
+| H3 headings | `h3` (array) | `parse_html.js` |
+| JSON-LD schema | `schema` (array) | `parse_html.js` |
+| Open Graph tags | `open_graph` (dict) | `parse_html.js` |
+| Core Web Vitals | `cwv` (dict) | `pagespeed_check.js` |
+| HTTP status code | `status_code` | `fetch_page.js` |
 | HTML content hash | `html_hash` (SHA-256) | Computed |
 | Schema content hash | `schema_hash` (SHA-256) | Computed |
 
@@ -95,16 +95,16 @@ Captures the current state of a page and stores it.
 
 **Steps:**
 1. Validate URL (SSRF protection via `google_auth.validate_url()`)
-2. Fetch page via `scripts/fetch_page.py`
-3. Parse HTML via `scripts/parse_html.py`
-4. Optionally fetch CWV via `scripts/pagespeed_check.py` (use `--skip-cwv` to skip)
+2. Fetch page via `scripts/fetch_page.js`
+3. Parse HTML via `scripts/parse_html.js`
+4. Optionally fetch CWV via `scripts/pagespeed_check.js` (use `--skip-cwv` to skip)
 5. Hash HTML body and schema content (SHA-256)
 6. Store snapshot in SQLite
 
 **Execution:**
 ```bash
-python3 scripts/drift_baseline.py <url>
-python3 scripts/drift_baseline.py <url> --skip-cwv
+node scripts/drift_baseline.js <url>
+node scripts/drift_baseline.js <url> --skip-cwv
 ```
 
 **Output:** JSON with baseline ID, timestamp, URL, and summary of captured elements.
@@ -126,16 +126,16 @@ Fetches the current page state and diffs it against the most recent baseline.
 
 **Execution:**
 ```bash
-python3 scripts/drift_compare.py <url>
-python3 scripts/drift_compare.py <url> --baseline-id 5
-python3 scripts/drift_compare.py <url> --skip-cwv
+node scripts/drift_compare.js <url>
+node scripts/drift_compare.js <url> --baseline-id 5
+node scripts/drift_compare.js <url> --skip-cwv
 ```
 
 **Output:** JSON with all triggered rules, old/new values, severity, and actions.
 
 After comparison, offer to generate an HTML report:
 ```bash
-python3 scripts/drift_report.py <comparison_json_file> --output drift-report.html
+node scripts/drift_report.js <comparison_json_file> --output drift-report.html
 ```
 
 ---
@@ -146,8 +146,8 @@ Shows all baselines and comparisons for a URL.
 
 **Execution:**
 ```bash
-python3 scripts/drift_history.py <url>
-python3 scripts/drift_history.py <url> --limit 10
+node scripts/drift_history.js <url>
+node scripts/drift_history.js <url> --limit 10
 ```
 
 **Output:** JSON array of baselines (newest first) with timestamps and comparison summaries.
@@ -175,7 +175,7 @@ When drift is detected, recommend the appropriate specialized skill:
 
 | Scenario | Action |
 |----------|--------|
-| URL unreachable | Report error from `fetch_page.py`. Do not guess state. Suggest user verify URL. |
+| URL unreachable | Report error from `fetch_page.js`. Do not guess state. Suggest user verify URL. |
 | No baseline exists for URL | Inform user and suggest running `baseline` first. |
 | SSRF blocked (private IP) | Report `validate_url()` rejection. Never bypass. |
 | SQLite database missing | Auto-create on first use. No error. |
@@ -187,7 +187,7 @@ When drift is detected, recommend the appropriate specialized skill:
 
 ## Security
 
-- **All URL fetching** goes through `scripts/fetch_page.py` which enforces SSRF protection
+- **All URL fetching** goes through `scripts/fetch_page.js` which enforces SSRF protection
   (blocks private IPs, loopback, reserved ranges, GCP metadata endpoints)
 - **No curl, no subprocess HTTP calls** -- only the project's validated fetch pipeline
 - **All SQLite queries** use parameterized placeholders (`?`), never string interpolation

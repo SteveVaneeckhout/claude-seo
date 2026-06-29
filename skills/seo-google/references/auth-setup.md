@@ -106,7 +106,7 @@ Save to `~/.config/claude-seo/google-api.json`:
 ## Step 8: Verify Setup
 
 ```bash
-python3 scripts/google_auth.py --check
+node scripts/google_auth.js --check
 ```
 
 Expected output at Tier 2 (full):

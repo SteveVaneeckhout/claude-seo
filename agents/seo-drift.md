@@ -17,13 +17,13 @@ elements by comparing current page state against stored baselines.
 ## Tools
 
 All page fetching goes through the project's existing scripts with SSRF protection:
-- `python3 scripts/drift_baseline.py <url>` -- capture a new baseline
-- `python3 scripts/drift_compare.py <url>` -- compare current state to baseline
-- `python3 scripts/drift_history.py <url>` -- show change history
-- `python3 scripts/drift_report.py <file> --output report.html` -- generate HTML report
+- `node scripts/drift_baseline.js <url>` -- capture a new baseline
+- `node scripts/drift_compare.js <url>` -- compare current state to baseline
+- `node scripts/drift_history.js <url>` -- show change history
+- `node scripts/drift_report.js <file> --output report.html` -- generate HTML report
 
 Never use curl, wget, or raw HTTP requests. All fetching is handled by
-`scripts/fetch_page.py` internally, which validates URLs against private/loopback
+`scripts/fetch_page.js` internally, which validates URLs against private/loopback
 IP ranges.
 
 ## Workflow

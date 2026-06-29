@@ -15,10 +15,10 @@ body:
     validations:
       required: true
   - type: input
-    id: python-version
+    id: node-version
     attributes:
-      label: Python Version
-      description: Run `python3 --version`
+      label: Node.js Version
+      description: Run `node --version`
     validations:
       required: true
   - type: input

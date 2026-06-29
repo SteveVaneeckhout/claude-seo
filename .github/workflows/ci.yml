@@ -11,49 +11,47 @@ permissions:
 
 jobs:
   lint:
-    name: Python Syntax Check
+    name: Node Syntax Check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v6
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
         with:
-          python-version: "3.10"
+          node-version: "24"
 
-      - name: Check Python syntax
+      - name: Check script syntax
         run: |
-          mapfile -t PYFILES < <(git ls-files 'scripts/*.py')
-          python3 -m py_compile "${PYFILES[@]}"
-          echo "All ${#PYFILES[@]} scripts passed syntax check"
+          mapfile -t JSFILES < <(git ls-files 'scripts/*.js')
+          for f in "${JSFILES[@]}"; do node --check "$f"; done
+          echo "All ${#JSFILES[@]} scripts passed syntax check"
 
   test:
     name: Test suite (manifests + sync_flow)
     runs-on: ubuntu-latest
     env:
-      # gh CLI honors GH_TOKEN automatically; sync_flow.py uses gh for auth.
+      # gh CLI honors GH_TOKEN automatically; sync_flow.js uses gh for auth.
       # Without this, anonymous API requests hit GitHub's 60/hr per-IP rate
       # limit and the sync_flow dry-run test fails on shared-runner IPs.
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v6
 
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v6
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
         with:
-          python-version: "3.10"
+          node-version: "24"
 
       - name: Install runtime + test deps
-        # Tests import scripts that import url_safety.py (and others), which
-        # require the full runtime dependency set at module-import time. The
-        # prior minimal install (pytest + beautifulsoup4) broke when Phase J/K
-        # tests added imports through url_safety -> requests. Installing from
-        # requirements.txt matches the documented user install path and keeps
-        # CI in sync with the runtime contract.
-        run: pip install -r requirements.txt pytest
+        # Tests import scripts that import url_safety.js (and others), which
+        # require the full runtime dependency set at module-import time.
+        # Installing from package.json matches the documented user install
+        # path and keeps CI in sync with the runtime contract.
+        run: npm install
 
-      - name: Run pytest
-        run: pytest tests/ -v
+      - name: Run node:test
+        run: node --test 'tests/*.test.js'
 
   secret-scan:
     name: Secret scan

@@ -27,10 +27,10 @@ When configured with backlink API credentials, these scripts transmit data to th
 
 | Script | Service | Data Sent | Privacy Policy |
 |--------|---------|-----------|---------------|
-| `moz_api.py` | Moz Link Explorer API | Domains you analyze | [Moz Privacy](https://moz.com/privacy-policy) |
-| `bing_webmaster.py` | Bing Webmaster Tools API | Domains you analyze | [Microsoft Privacy](https://privacy.microsoft.com/) |
-| `commoncrawl_graph.py` | Common Crawl | Domains (public dataset query) | [Common Crawl Terms](https://commoncrawl.org/terms-of-use) |
-| `verify_backlinks.py` | Target URLs directly | URLs to verify backlink existence | N/A (direct HTTP requests) |
+| `moz_api.js` | Moz Link Explorer API | Domains you analyze | [Moz Privacy](https://moz.com/privacy-policy) |
+| `bing_webmaster.js` | Bing Webmaster Tools API | Domains you analyze | [Microsoft Privacy](https://privacy.microsoft.com/) |
+| `commoncrawl_graph.js` | Common Crawl | Domains (public dataset query) | [Common Crawl Terms](https://commoncrawl.org/terms-of-use) |
+| `verify_backlinks.js` | Target URLs directly | URLs to verify backlink existence | N/A (direct HTTP requests) |
 
 ## Google SEO APIs
 
@@ -38,15 +38,15 @@ When configured with Google API credentials, these scripts transmit data to Goog
 
 | Script | Google API | Data Sent |
 |--------|-----------|-----------|
-| `pagespeed_check.py` | PageSpeed Insights | URL to analyze |
-| `gsc_query.py` | Search Console | Authenticated query for your verified properties |
-| `gsc_inspect.py` | URL Inspection | URLs to inspect |
-| `indexing_notify.py` | Indexing API | URLs to submit for indexing |
-| `ga4_report.py` | Analytics Data | Authenticated query for your GA4 properties |
-| `crux_history.py` | CrUX History | URL or origin to query |
-| `nlp_analyze.py` | Cloud Natural Language | Text content for entity / sentiment / category analysis |
-| `keyword_planner.py` | Google Ads (Keyword Planner) | Seed keywords for volume, CPC, and competition lookups |
-| `youtube_search.py` | YouTube Data API v3 | Search queries for YouTube SEO research |
+| `pagespeed_check.js` | PageSpeed Insights | URL to analyze |
+| `gsc_query.js` | Search Console | Authenticated query for your verified properties |
+| `gsc_inspect.js` | URL Inspection | URLs to inspect |
+| `indexing_notify.js` | Indexing API | URLs to submit for indexing |
+| `ga4_report.js` | Analytics Data | Authenticated query for your GA4 properties |
+| `crux_history.js` | CrUX History | URL or origin to query |
+| `nlp_analyze.js` | Cloud Natural Language | Text content for entity / sentiment / category analysis |
+| `keyword_planner.js` | Google Ads (Keyword Planner) | Seed keywords for volume, CPC, and competition lookups |
+| `youtube_search.js` | YouTube Data API v3 | Search queries for YouTube SEO research |
 
 Google API usage is governed by [Google's Privacy Policy](https://policies.google.com/privacy) and the [Google API Terms of Service](https://developers.google.com/terms).
 

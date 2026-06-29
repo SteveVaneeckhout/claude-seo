@@ -196,7 +196,7 @@ User Request (e.g., /seo page)
 | Skill | `seo-{name}/SKILL.md` | `seo-audit/SKILL.md` |
 | Agent | `seo-{name}.md` | `seo-technical.md` |
 | Reference | `{topic}.md` | `cwv-thresholds.md` |
-| Script | `{action}_{target}.py` | `fetch_page.py` |
+| Script | `{action}_{target}.js` | `fetch_page.js` |
 | Template | `{industry}.md` | `saas.md` |
 
 ## Extension Points

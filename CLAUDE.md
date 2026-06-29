@@ -21,7 +21,7 @@ claude-seo/
   CONTRIBUTORS.md                    # Community credits (Pro Hub Challenge)
   AGENTS.md                          # Multi-platform agent instructions (Cursor, Antigravity)
   .claude-plugin/
-    plugin.json                    # Plugin manifest (v2.2.0)
+    plugin.json                    # Plugin manifest (v3.0.0)
     marketplace.json               # Marketplace catalog for distribution
   skills/                            # 25 sub-skills (auto-discovered)
     seo/                           # Main orchestrator skill
@@ -82,58 +82,58 @@ claude-seo/
     seo-ecommerce.md             # E-commerce SEO analysis
   hooks/                           # Quality gate hooks
     hooks.json                   # PostToolUse schema validation
-  scripts/                         # Python execution scripts (50 tracked + dev-only helpers)
-    google_auth.py               # Credential management (OAuth, SA, API key, 4-tier detection)
-    backlinks_auth.py            # Backlink API credential management (Moz, Bing)
-    moz_api.py                   # Moz Link Explorer API (DA/PA, spam, domains, anchors)
-    bing_webmaster.py            # Bing Webmaster Tools API (links, competitor comparison)
-    commoncrawl_graph.py         # Common Crawl web graph parser (PageRank, in-degree)
-    verify_backlinks.py          # Backlink existence verification crawler
-    pagespeed_check.py           # PSI v5 + CrUX API
-    crux_history.py              # CrUX History API (25-week trends)
-    gsc_query.py                 # Search Console (queries, pages, sitemaps, sites)
-    gsc_inspect.py               # URL Inspection (single + batch)
-    indexing_notify.py           # Indexing API v3 (URL_UPDATED/URL_DELETED)
-    ga4_report.py                # GA4 organic traffic reports
-    google_report.py             # PDF/HTML report generator (WeasyPrint + matplotlib)
-    youtube_search.py            # YouTube Data API v3
-    nlp_analyze.py               # Cloud Natural Language API
-    keyword_planner.py           # Google Ads Keyword Planner
-    fetch_page.py                # Page fetcher with UA rotation
-    parse_html.py                # HTML parser for SEO elements
-    capture_screenshot.py        # Playwright screenshots
-    analyze_visual.py            # Visual analysis helper
-    drift_baseline.py            # SEO drift baseline capture (SQLite)
-    drift_compare.py             # SEO drift comparison engine (17 rules)
-    drift_report.py              # SEO drift HTML report generator
-    drift_history.py             # SEO drift history query
-    dataforseo_costs.py          # DataForSEO cost estimation and budget tracking
-    dataforseo_merchant.py       # Google Shopping / Amazon data fetching
-    dataforseo_normalize.py      # DataForSEO response normalization utility
-    sync_flow.py                 # FLOW prompt library sync (GitHub API, CC BY 4.0 headers, --dry-run, --ref)
-    url_safety.py                # Canonical URL/SSRF safety module (validate, DNS-pin, safe fetch)
-    render_page.py               # Shared headless renderer (SPA-aware, Playwright)
-    lcp_subparts.py              # LCP subparts breakdown via CrUX API
-    preload_check.py             # Speculation Rules / bfcache / prerender / preload detector
-    agent_ux_check.py            # Agent-friendly page auditor
-    content_quality.py           # QRG-aligned content quality detector
-    content_humanize.py          # AI-pattern remover (rewrites AI-typical phrasing)
-    content_verify.py            # Claim extractor + citation-gap detector
-    schema_generate.py           # JSON-LD generators for high-leverage v2 schema types
-    schema_ecommerce_validate.py # Product schema validator (merchant-listing requirements)
-    iptc_ai_label.py             # IPTC DigitalSourceType audit/injection for AI imagery
-    parasite_risk.py             # Parasite-SEO risk scanner
-    gbp_deprecation_lint.py      # GBP feature-deprecation linter
-    domain_history.py            # Expired-domain heritage check
-    seo_updates.py               # Primary-source Google updates query tool
-    indexnow_submit.py           # IndexNow submitter
-    ucp_check.py                 # UCP (Universal Commerce Protocol) profile auditor
-    unlighthouse_run.py          # Unlighthouse CLI wrapper (site-wide Lighthouse)
-    validate_backlink_report.py  # Backlink report validation
-    portability_check.py         # Cross-platform portability lint for SKILL.md files
-    release_sign.py              # SHA-256 manifest generator for release signing
-    verify_release.py            # Verify checkout integrity against a release manifest
-    mobile_analysis.py           # Mobile rendering analysis (gitignored, dev-only)
+  scripts/                         # Node.js execution scripts (50 tracked + dev-only helpers)
+    google_auth.js               # Credential management (OAuth, SA, API key, 4-tier detection)
+    backlinks_auth.js            # Backlink API credential management (Moz, Bing)
+    moz_api.js                   # Moz Link Explorer API (DA/PA, spam, domains, anchors)
+    bing_webmaster.js            # Bing Webmaster Tools API (links, competitor comparison)
+    commoncrawl_graph.js         # Common Crawl web graph parser (PageRank, in-degree)
+    verify_backlinks.js          # Backlink existence verification crawler
+    pagespeed_check.js           # PSI v5 + CrUX API
+    crux_history.js              # CrUX History API (25-week trends)
+    gsc_query.js                 # Search Console (queries, pages, sitemaps, sites)
+    gsc_inspect.js               # URL Inspection (single + batch)
+    indexing_notify.js           # Indexing API v3 (URL_UPDATED/URL_DELETED)
+    ga4_report.js                # GA4 organic traffic reports
+    google_report.js             # PDF/HTML report generator (Playwright PDF + chartjs-node-canvas)
+    youtube_search.js            # YouTube Data API v3
+    nlp_analyze.js               # Cloud Natural Language API
+    keyword_planner.js           # Google Ads Keyword Planner
+    fetch_page.js                # Page fetcher with UA rotation
+    parse_html.js                # HTML parser for SEO elements
+    capture_screenshot.js        # Playwright screenshots
+    analyze_visual.js            # Visual analysis helper
+    drift_baseline.js            # SEO drift baseline capture (node:sqlite)
+    drift_compare.js             # SEO drift comparison engine (17 rules)
+    drift_report.js              # SEO drift HTML report generator
+    drift_history.js             # SEO drift history query
+    dataforseo_costs.js          # DataForSEO cost estimation and budget tracking
+    dataforseo_merchant.js       # Google Shopping / Amazon data fetching
+    dataforseo_normalize.js      # DataForSEO response normalization utility
+    sync_flow.js                 # FLOW prompt library sync (GitHub API, CC BY 4.0 headers, --dry-run, --ref)
+    url_safety.js                # Canonical URL/SSRF safety module (validate, DNS-pin, safe fetch)
+    render_page.js               # Shared headless renderer (SPA-aware, Playwright)
+    lcp_subparts.js              # LCP subparts breakdown via CrUX API
+    preload_check.js             # Speculation Rules / bfcache / prerender / preload detector
+    agent_ux_check.js            # Agent-friendly page auditor
+    content_quality.js           # QRG-aligned content quality detector
+    content_humanize.js          # AI-pattern remover (rewrites AI-typical phrasing)
+    content_verify.js            # Claim extractor + citation-gap detector
+    schema_generate.js           # JSON-LD generators for high-leverage v2 schema types
+    schema_ecommerce_validate.js # Product schema validator (merchant-listing requirements)
+    iptc_ai_label.js             # IPTC DigitalSourceType audit/injection for AI imagery
+    parasite_risk.js             # Parasite-SEO risk scanner
+    gbp_deprecation_lint.js      # GBP feature-deprecation linter
+    domain_history.js            # Expired-domain heritage check
+    seo_updates.js               # Primary-source Google updates query tool
+    indexnow_submit.js           # IndexNow submitter
+    ucp_check.js                 # UCP (Universal Commerce Protocol) profile auditor
+    unlighthouse_run.js          # Unlighthouse CLI wrapper (site-wide Lighthouse)
+    validate_backlink_report.js  # Backlink report validation
+    portability_check.js         # Cross-platform portability lint for SKILL.md files
+    release_sign.js              # SHA-256 manifest generator for release signing
+    verify_release.js            # Verify checkout integrity against a release manifest
+    mobile_analysis.js           # Mobile rendering analysis (gitignored, dev-only)
   schema/                          # Schema.org JSON-LD templates
   extensions/                      # Optional add-on install helpers
     dataforseo/                  # DataForSEO MCP install scripts
@@ -180,25 +180,26 @@ claude-seo/
 
 - Keep SKILL.md files under 500 lines / 5000 tokens
 - Reference files should be focused and under 200 lines
-- Scripts must have docstrings, CLI interface, and JSON output
+- Scripts must have JSDoc on exports, CLI interface, and JSON output
 - Follow kebab-case naming for all skill directories
 - Agents invoked via Agent tool, never via Bash
-- Python dependencies install into `~/.claude/skills/seo/.venv/`
-- Test with `python3 -m pytest tests/` after changes (if applicable)
+- Node.js dependencies install into `~/.claude/skills/seo/node_modules/`
+- Use `import.meta.dirname` for script-relative paths (Node 24 native; no `fileURLToPath` needed)
+- Test with `node --test tests/` after changes (if applicable)
 
 ## Security Rules
 
 - **Never commit credentials**: `.env`, `client_secret*.json`, `oauth-token.json`, `service_account*.json` are all in `.gitignore`
-- **URL validation**: All scripts that accept user URLs must call `validate_url()` from `google_auth.py` before making API calls. This blocks private IPs, loopback, and GCP metadata endpoints (SSRF protection).
+- **URL validation**: All scripts that accept user URLs must call `validateUrl()` from `url_safety.js` before making API calls. This blocks private IPs, loopback, and GCP metadata endpoints (SSRF protection).
 - **OAuth tokens**: Never store `client_secret` in the token file. Read it from the client_secret.json file at runtime.
-- **No hardcoded paths**: Use `os.path.dirname(os.path.abspath(__file__))` for relative paths, never `/home/username/...`
+- **No hardcoded paths**: Use `import.meta.dirname` for script-relative paths, never `/home/username/...`
 - **Config location**: `~/.config/claude-seo/google-api.json` and `~/.config/claude-seo/backlinks-api.json` (user-space, not in repo)
 
 ## Report Generation Rules
 
-- **All SEO reports must use `scripts/google_report.py`** as the canonical report generator
-- **Dependencies**: `matplotlib>=3.8.0` (charts) + `weasyprint>=61.0` (HTML-to-PDF), both in `requirements.txt`
-- **Format**: A4 PDF via WeasyPrint + matplotlib charts at 200 DPI
+- **All SEO reports must use `scripts/google_report.js`** as the canonical report generator
+- **Dependencies**: `chartjs-node-canvas` + `chart.js` (charts) + Playwright `page.pdf()` (HTML-to-PDF), both in `package.json`
+- **Format**: A4 PDF via Playwright PDF + chartjs-node-canvas charts at 200 DPI
 - **Style**: Clean white title page with navy (#1e3a5f) accent, Times New Roman body font
 - **Color palette**: Navy #1e3a5f (headers), dark gold #b8860b (accents), forest green #2d6a4f (pass), warm amber #d4740e (warnings), deep red #c53030 (fail), warm cream #faf9f7 (backgrounds)
 - **Structure**: Title page → TOC with scores → Executive Summary → Data sections → Recommendations → Methodology

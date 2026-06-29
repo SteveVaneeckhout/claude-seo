@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **Python 3.10+** with pip
+- **Node.js 24+** with npm
 - **Git** for cloning the repository
 - **Claude Code CLI** installed and configured
 
@@ -60,23 +60,18 @@ cd claude-seo
 ./install.sh
 ```
 
-3. **Install Python dependencies** (if not done automatically)
+3. **Install Node.js dependencies** (if not done automatically)
 
-The installer creates a venv at `~/.claude/skills/seo/.venv/`. If that fails, install manually:
+The installer runs `npm install --omit=dev` inside `~/.claude/skills/seo/`. If that fails, install manually:
 
 ```bash
-# Option A: Use the venv
-~/.claude/skills/seo/.venv/bin/pip install -r ~/.claude/skills/seo/requirements.txt
-
-# Option B: User-level install
-pip install --user -r ~/.claude/skills/seo/requirements.txt
+cd ~/.claude/skills/seo && npm install --omit=dev
 ```
 
 4. **Install Playwright browsers** (optional, for visual analysis)
 
 ```bash
-pip install playwright
-playwright install chromium
+cd ~/.claude/skills/seo && node node_modules/.bin/playwright install chromium
 ```
 
 Playwright is optional. Without it, visual analysis uses WebFetch as a fallback.
@@ -151,12 +146,12 @@ ls ~/.claude/skills/seo/SKILL.md
 
 If the file doesn't exist, re-run the installer.
 
-### Python dependency errors
+### Node.js dependency errors
 
 Install dependencies manually:
 
 ```bash
-pip install beautifulsoup4 requests lxml playwright Pillow urllib3 validators
+cd ~/.claude/skills/seo && npm install --omit=dev
 ```
 
 ### Playwright screenshot errors
@@ -164,13 +159,15 @@ pip install beautifulsoup4 requests lxml playwright Pillow urllib3 validators
 Install Chromium browser:
 
 ```bash
-playwright install chromium
+node ~/.claude/skills/seo/node_modules/.bin/playwright install chromium
 ```
 
 ### Permission errors on Unix
 
-Make sure scripts are executable:
+Scripts run via `node scripts/<name>.js`, so no executable bit is required. If
+`npm install` reports permission errors writing to
+`~/.claude/skills/seo/node_modules/`, fix ownership of that directory:
 
 ```bash
-chmod +x ~/.claude/skills/seo/scripts/*.py
+chown -R "$(whoami)" ~/.claude/skills/seo
 ```

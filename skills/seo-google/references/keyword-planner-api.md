@@ -49,13 +49,10 @@ Add to `~/.config/claude-seo/google-api.json`:
 - Exact QPM/QPS not publicly documented
 - Google recommends caching results
 
-## Python Library
+## Implementation
 
-```bash
-pip install google-ads
-```
-
-Uses `google-ads` library (separate from `google-api-python-client`).
+`scripts/keyword_planner.js` calls the Google Ads REST API directly via native
+`fetch` — no Ads client library dependency required.
 
 ## Important Notes
 

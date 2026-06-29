@@ -1,0 +1,33 @@
+{
+  "name": "claude-seo",
+  "version": "3.0.0",
+  "description": "Comprehensive SEO analysis skill for Claude Code",
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "keywords": ["seo", "claude-code", "schema-markup", "e-e-a-t", "geo"],
+  "author": "Daniel Agrici",
+  "license": "MIT",
+  "dependencies": {
+    "@google-analytics/data": "^4.0.0",
+    "@mozilla/readability": "^0.5.0",
+    "chart.js": "^4.4.8",
+    "chartjs-node-canvas": "^5.0.0",
+    "cheerio": "^1.0.0",
+    "commander": "^13.0.0",
+    "csv-parse": "^5.6.0",
+    "exceljs": "^4.4.0",
+    "google-auth-library": "^9.0.0",
+    "googleapis": "^150.0.0",
+    "jsdom": "^26.0.0",
+    "playwright": "^1.52.0",
+    "proper-lockfile": "^4.1.2",
+    "sharp": "^0.34.0",
+    "undici": "^7.0.0",
+    "whois": "^2.13.0"
+  }
+}

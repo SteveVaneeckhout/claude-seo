@@ -1,12 +1,11 @@
 {
   "name": "Claude SEO Development",
-  "image": "mcr.microsoft.com/devcontainers/python:3.12",
-  "postCreateCommand": "pip install -r requirements.txt && python -m playwright install chromium || true",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "postCreateCommand": "npm install && node node_modules/.bin/playwright install chromium || true",
   "customizations": {
     "vscode": {
       "extensions": [
-        "ms-python.python",
-        "charliermarsh.ruff"
+        "dbaeumer.vscode-eslint"
       ]
     }
   }

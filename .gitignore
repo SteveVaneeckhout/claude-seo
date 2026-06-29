@@ -88,7 +88,7 @@ firebase-debug.log
 firebase-debug.*.log
 
 # Generated / site-specific scripts (not part of the generic tool)
-scripts/mobile_analysis.py
+scripts/mobile_analysis.js
 
 # Audit reports with alternate naming conventions
 sitemap-validation-report.md

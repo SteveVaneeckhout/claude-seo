@@ -29,16 +29,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v6
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
         with:
-          python-version: "3.10"
-
-      - name: Install pytest + test deps
-        run: pip install pytest beautifulsoup4
+          node-version: "24"
 
       - name: Run manifest consistency tests
-        run: pytest tests/test_manifest_consistency.py -v
+        run: node --test tests/test_manifest_consistency.test.js
 
   security:
     name: SSRF + DNS rebinding suite
@@ -46,30 +43,28 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v6
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
         with:
-          python-version: "3.10"
+          node-version: "24"
 
       - name: Install runtime + test deps
-        run: |
-          pip install pytest
-          pip install -r requirements.txt
+        run: npm install
 
       - name: Run url_safety regression battery
-        run: pytest tests/test_url_safety.py -v
+        run: node --test tests/test_url_safety.test.js
 
       - name: Confirm syntactic integrity of safety + renderer modules
         run: |
-          python3 -m py_compile scripts/url_safety.py
-          python3 -m py_compile scripts/render_page.py
-          python3 -m py_compile scripts/fetch_page.py
-          python3 -m py_compile scripts/capture_screenshot.py
-          python3 -m py_compile scripts/google_auth.py
-          python3 -m py_compile scripts/backlinks_auth.py
+          node --check scripts/url_safety.js
+          node --check scripts/render_page.js
+          node --check scripts/fetch_page.js
+          node --check scripts/capture_screenshot.js
+          node --check scripts/google_auth.js
+          node --check scripts/backlinks_auth.js
 
-  full_pytest:
-    name: Full pytest suite
+  full_test_suite:
+    name: Full node:test suite
     runs-on: ubuntu-latest
     env:
       # sync_flow tests need an authenticated gh CLI to bypass the
@@ -78,18 +73,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v6
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
         with:
-          python-version: "3.10"
+          node-version: "24"
 
-      - name: Install pytest + test deps
-        run: |
-          pip install pytest beautifulsoup4
-          pip install -r requirements.txt || true
+      - name: Install runtime + test deps
+        run: npm install
 
-      - name: Run pytest
-        run: pytest tests/ -v
+      - name: Run node:test
+        run: node --test 'tests/*.test.js'
 
   secret_scan:
     name: Secret scan
@@ -118,7 +111,7 @@ jobs:
   audit_summary:
     name: Audit summary
     runs-on: ubuntu-latest
-    needs: [manifest, security, full_pytest, secret_scan]
+    needs: [manifest, security, full_test_suite, secret_scan]
     if: always()
     steps:
       - name: Emit summary
@@ -128,7 +121,7 @@ jobs:
           echo "- Reason: ${{ inputs.reason }}" >> $GITHUB_STEP_SUMMARY
           echo "- Manifest: ${{ needs.manifest.result }}" >> $GITHUB_STEP_SUMMARY
           echo "- Security: ${{ needs.security.result }}" >> $GITHUB_STEP_SUMMARY
-          echo "- Full pytest: ${{ needs.full_pytest.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Full test suite: ${{ needs.full_test_suite.result }}" >> $GITHUB_STEP_SUMMARY
           echo "- Secret scan: ${{ needs.secret_scan.result }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "All four must report 'success' before tagging." >> $GITHUB_STEP_SUMMARY
